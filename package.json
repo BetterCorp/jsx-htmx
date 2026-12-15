@@ -1,6 +1,6 @@
 {
   "name": "jsx-htmx",
-  "version": "4.0.100",
+  "version": "4.0.101",
   "description": "Type-safe HTML, SVG, MathML and HTMX v4 templates using TypeScript.",
   "repository": {
     "type": "git",
