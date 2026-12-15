@@ -203,6 +203,35 @@ return <div>{raw(output)}</div>;
 
 Applications can replace `jsxConfig.sanitize` with a custom interpolation policy or explicitly set it to `false`. Setting `jsxConfig.trusted` to `true` skips interpolation sanitization for the entire runtime.
 
+`createElement` also escapes child text (including nested arrays) and component
+string results. This corrects its previous verbatim handling of those values.
+It returns a plain string, so direct factory composition requires an explicit
+trust boundary: `createElement("div", null, raw(createElement("p", null, text)))`.
+Wrap only complete output you trust; keep untrusted data inside the inner
+factory call so it is escaped. Automatic JSX composition handles this for you.
+
+Escaping protects HTML text and quoted attribute boundaries; it does not
+validate URL schemes or sanitize executable attributes such as event handlers,
+`hx-on`, or iframe `srcdoc`. Validate URLs against an application-specific
+allowlist, and keep executable attributes and element/attribute names under
+application control. Do not spread request objects into props. `html` template
+interpolations must be used in their intended contexts: `$$child`/`$$children`
+in HTML text and attribute objects/`$$spread` between attributes, never inside
+script, style, or unquoted attribute values.
+
+`raw`, `js`, and `css` all bypass escaping, including the CSS object form.
+Use only trusted source for scripts, styles, selectors, and declarations;
+these helpers do not prevent an HTML closing tag from ending a script/style
+element. Disabling sanitization is a process-wide choice and must never be
+controlled by a request.
+
+The request examples below show client markup only. Servers must independently
+validate input, authenticate users, authorize each resource/action, and validate
+CSRF tokens on state-changing requests, including SSE/WebSocket integration
+where applicable. Client validation flags, htmx headers, and the placeholder
+tokens in these examples do not establish authorization. Load browser runtimes
+and extensions from trusted, version-controlled sources.
+
 ## htmx v4 support
 
 This package follows the shipped `htmx.org@4` types and extension source. Coverage includes:

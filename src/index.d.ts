@@ -26,7 +26,7 @@ declare module "jsx-htmx" {
   }
 
   interface CustomElementHandler {
-    (attributes: Attributes & Children, contents: ChildContent[]): string;
+    (attributes: Attributes & Children, contents: ChildContent[]): string | RawText;
   }
 
   interface Attributes {
@@ -84,6 +84,7 @@ declare module "jsx-htmx" {
     ...values: InterpValue[]
   ) => Output;
 
+  /** Escapes child text and component string results. Wrap trusted markup in raw(). */
   function createElement(
     name: string | CustomElementHandler,
     attributes?: (Attributes & Children) | null | undefined,
