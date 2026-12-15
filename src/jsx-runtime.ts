@@ -49,7 +49,9 @@ export function jsx(
   const contents = Array.isArray(children)
     ? children.map(sanitizer)
     : [sanitizer(children)];
-  const elt = createElement(tag, props as any, ...(contents as any[]));
+  // These children have already crossed the JSX sanitizer. Preserve markup and
+  // avoid escaping text twice when the public factory sanitizes its own inputs.
+  const elt = createElement(tag, props as any, ...contents.map((child) => new RawText(child.toString())));
   return jsxConfig.trusted ? elt : new Node(elt);
 }
 

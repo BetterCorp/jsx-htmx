@@ -43,6 +43,40 @@ test("createElement honors props children and explicit variadic children", () =>
   assert.equal(jsx("p", { key: "item", children: "text" }).toString(), "<p>text</p>");
 });
 
+test("createElement escapes text at every child and component boundary", () => {
+  const text = '<label title="sample">A & B</label>';
+  const escaped = '&lt;label title=&quot;sample&quot;&gt;A &amp; B&lt;/label&gt;';
+  assert.equal(createElement("p", null, text), `<p>${escaped}</p>`);
+  assert.equal(createElement("p", { children: [text, [null, false, 0, text]] }),
+    `<p>${escaped}0${escaped}</p>`);
+  assert.equal(createElement(() => text), escaped);
+  assert.equal(createElement("p", null, raw("<b>trusted</b>")), '<p><b>trusted</b></p>');
+  assert.equal(createElement(() => raw("<b>trusted</b>")), '<b>trusted</b>');
+  assert.equal(createElement("div", null, raw(createElement("p", null, text))),
+    `<div><p>${escaped}</p></div>`);
+  for (const render of [jsx, jsxs, jsxDevRuntime.jsxDEV]) {
+    assert.equal(render("div", { children: render("p", { children: text }) }).toString(),
+      `<div><p>${escaped}</p></div>`);
+  }
+});
+
+test("createElement honors explicit interpolation policies without double sanitizing JSX", () => {
+  const { sanitize, trusted } = jsxConfig;
+  try {
+    jsxConfig.sanitize = (value) => `[${value}]`;
+    assert.equal(createElement("p", null, "text"), '<p>[text]</p>');
+    assert.equal(jsx("p", { children: "text" }).toString(), '<p>[text]</p>');
+    jsxConfig.sanitize = false;
+    assert.equal(createElement("p", null, "<b>legacy</b>"), '<p><b>legacy</b></p>');
+    jsxConfig.sanitize = sanitize;
+    jsxConfig.trusted = true;
+    assert.equal(createElement("p", null, "<b>trusted</b>"), '<p><b>trusted</b></p>');
+  } finally {
+    jsxConfig.sanitize = sanitize;
+    jsxConfig.trusted = trusted;
+  }
+});
+
 test("htmx value attributes retain booleans including inherited and data forms", () => {
   for (const name of ["hx-boost", "hx-browser-indicator", "hx-history", "hx-validate", "hx-push-url", "hx-replace-url", "hx-swap-oob"]) {
     for (const prefix of ["", "data-"]) {

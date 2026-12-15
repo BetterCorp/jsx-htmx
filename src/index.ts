@@ -176,7 +176,7 @@ const contentNodeToString = (content: ContentNode): string => {
   if (content === null || content === undefined || typeof content === "boolean") return "";
   return Array.isArray(content)
     ? content.map(contentNodeToString).join("")
-    : content.toString();
+    : htmlSanitizer(content);
 };
 
 const contentsToString = (contents: ContentNode[] | undefined) => {
@@ -217,7 +217,7 @@ export function createElement(
   const childNodes = Array.isArray(children) ? children : [children];
 
   if (typeof name === "function") {
-    return name({ ...attributes, children }, childNodes);
+    return contentNodeToString(name({ ...attributes, children }, childNodes));
   } else {
     if (!/^[a-z]/i.test(name) || /[\s\u0000"'<>/=`]/u.test(name)) {
       throw new TypeError(`Invalid element name: ${name}`);
